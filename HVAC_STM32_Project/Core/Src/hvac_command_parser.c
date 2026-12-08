@@ -4,7 +4,7 @@
 extern UART_HandleTypeDef huart2;
 
 #define UART_CMD_MIN '0'
-#define UART_CMD_MAX '5'
+#define UART_CMD_MAX '6'
 
 static uint8_t latest_command = 0;
 static uint8_t command_valid_flag = 0;
@@ -12,13 +12,14 @@ static uint8_t last_reported_command = 0xFF;
 static uint8_t new_command_flag = 0;
 static uint8_t rx_buf = 0;
 
-static const char *mode_names[6] = {
+static const char *mode_names[7] = {
     "Initial Mode",      // 0
     "Face Mode",         // 1
     "Face and Foot Mode",// 2
     "Foot Mode",         // 3
     "Defrost Mode",      // 4
     "Full Open",         // 5
+    "Eco Mode",          // 6
 };
 
 static void log_invalid_command(void)
