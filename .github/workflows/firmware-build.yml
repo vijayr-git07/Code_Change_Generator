@@ -62,8 +62,8 @@ jobs:
 
           set -o pipefail
 
-          make -C HVAC_STM32_Project/Debug \
-            -j2 2>&1 | tee build-artifacts/build.log
+          make -C HVAC_STM32_Project/Debug \ 
+          -j2 all 2>&1 | tee build-artifacts/build.log
 
       - name: Generate HEX and BIN files
         run: |
