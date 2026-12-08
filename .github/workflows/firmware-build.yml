@@ -88,4 +88,4 @@ jobs:
           name: STM32-HVAC-Firmware
           path: build-artifacts/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 360
