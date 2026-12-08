@@ -1,0 +1,12 @@
+# STM32 generated build outputs
+HVAC_STM32_Project/Debug/**/*.o
+HVAC_STM32_Project/Debug/**/*.d
+HVAC_STM32_Project/Debug/**/*.su
+HVAC_STM32_Project/Debug/**/*.cyclo
+HVAC_STM32_Project/Debug/**/*.elf
+HVAC_STM32_Project/Debug/**/*.map
+HVAC_STM32_Project/Debug/**/*.list
+HVAC_STM32_Project/Debug/**/*.hex
+HVAC_STM32_Project/Debug/**/*.bin
+HVAC_STM32_Project/Debug/objects.list
+

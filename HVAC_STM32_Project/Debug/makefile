@@ -60,8 +60,8 @@ all: main-build
 main-build: May25_HVAC.elf secondary-outputs
 
 # Tool invocations
-May25_HVAC.elf May25_HVAC.map: $(OBJS) $(USER_OBJS) /home/vijay/Desktop/HVAC/HVAC_Project/code-gen/generated_projects/generation_20261023_213747/June1_HVAC_v2/STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "May25_HVAC.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/home/vijay/Desktop/HVAC/HVAC_Project/code-gen/generated_projects/generation_20261023_213747/June1_HVAC_v2/STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="May25_HVAC.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+May25_HVAC.elf May25_HVAC.map: $(OBJS) $(USER_OBJS) ../STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "May25_HVAC.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"../STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="May25_HVAC.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
