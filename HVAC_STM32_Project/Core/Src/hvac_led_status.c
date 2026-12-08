@@ -15,6 +15,10 @@ static const uint16_t position_led_pins[5] = {
 };
 #define POSITION_LED_GPIO_PORT GPIOC
 
+// Eco Mode LED: PD12
+#define ECO_LED_GPIO_PORT GPIOD
+#define ECO_LED_GPIO_PIN  GPIO_PIN_12
+
 static uint8_t last_position = 0xFF;
 static uint8_t last_feedback_valid = 0;
 
@@ -26,6 +30,8 @@ void led_status_init(void)
     for (uint8_t i = 0; i < 5; ++i) {
         HAL_GPIO_WritePin(POSITION_LED_GPIO_PORT, position_led_pins[i], GPIO_PIN_RESET);
     }
+    // Eco Mode LED OFF
+    HAL_GPIO_WritePin(ECO_LED_GPIO_PORT, ECO_LED_GPIO_PIN, GPIO_PIN_RESET);
     last_position = 0xFF;
     last_feedback_valid = 0;
 }
@@ -42,13 +48,19 @@ void led_status_update(void)
     }
 
     if (pos != last_position || !last_feedback_valid) {
-        // Turn off all position LEDs
+        // Turn off all position LEDs (PC1-PC5)
         for (uint8_t i = 0; i < 5; ++i) {
             HAL_GPIO_WritePin(POSITION_LED_GPIO_PORT, position_led_pins[i], GPIO_PIN_RESET);
         }
-        // Only one position LED active at a time (positions 1–5)
+        // Turn off Eco Mode LED (PD12)
+        HAL_GPIO_WritePin(ECO_LED_GPIO_PORT, ECO_LED_GPIO_PIN, GPIO_PIN_RESET);
+
+        // Only one position LED active at a time
         if (pos >= 1 && pos <= 5) {
             HAL_GPIO_WritePin(POSITION_LED_GPIO_PORT, position_led_pins[pos - 1], GPIO_PIN_SET);
+        } else if (pos == 6) {
+            // Eco Mode: PD12 LED ON
+            HAL_GPIO_WritePin(ECO_LED_GPIO_PORT, ECO_LED_GPIO_PIN, GPIO_PIN_SET);
         }
         last_position = pos;
         last_feedback_valid = valid;

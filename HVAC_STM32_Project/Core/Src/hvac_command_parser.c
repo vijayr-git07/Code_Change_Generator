@@ -4,21 +4,23 @@
 extern UART_HandleTypeDef huart2;
 
 #define UART_CMD_MIN '0'
-#define UART_CMD_MAX '5'
+#define UART_CMD_MAX '6'
 
 static uint8_t latest_command = 0;
 static uint8_t command_valid_flag = 0;
 static uint8_t last_reported_command = 0xFF;
 static uint8_t new_command_flag = 0;
 static uint8_t rx_buf = 0;
+static uint8_t first_command_received = 0;
 
-static const char *mode_names[6] = {
+static const char *mode_names[7] = {
     "Initial Mode",      // 0
     "Face Mode",         // 1
     "Face and Foot Mode",// 2
     "Foot Mode",         // 3
     "Defrost Mode",      // 4
     "Full Open",         // 5
+    "Eco Mode",          // 6
 };
 
 static void log_invalid_command(void)
@@ -39,6 +41,7 @@ void command_parser_init(void)
     last_reported_command = 0xFF;
     new_command_flag = 0;
     rx_buf = 0;
+    first_command_received = 0;
 }
 
 void command_parser_process(void)
@@ -48,7 +51,14 @@ void command_parser_process(void)
     if (status == HAL_OK) {
         if (ch >= UART_CMD_MIN && ch <= UART_CMD_MAX) {
             uint8_t pos = ch - UART_CMD_MIN;
-            if (pos != latest_command) {
+            if (!first_command_received) {
+                /* Accept the very first valid command after startup,
+                   including command '0' (pos == 0 == latest_command default) */
+                latest_command = pos;
+                command_valid_flag = 1;
+                new_command_flag = 1;
+                first_command_received = 1;
+            } else if (pos != latest_command) {
                 latest_command = pos;
                 command_valid_flag = 1;
                 new_command_flag = 1;
