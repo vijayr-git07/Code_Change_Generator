@@ -1,0 +1,91 @@
+name: STM32 Firmware Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or commit SHA to build"
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-build:
+    name: Build STM32 HVAC Firmware
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make curl xz-utils
+
+      - name: Install Arm GNU Toolchain 13.3.rel1
+        run: |
+          TOOLCHAIN_URL="https://developer.arm.com/-/media/Files/downloads/gnu/13.3.rel1/binrel/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz"
+
+          curl -L --fail --retry 3 \
+            "$TOOLCHAIN_URL" \
+            -o "$RUNNER_TEMP/arm-toolchain.tar.xz"
+
+          mkdir -p "$RUNNER_TEMP/arm-toolchain"
+
+          tar -xf "$RUNNER_TEMP/arm-toolchain.tar.xz" \
+            -C "$RUNNER_TEMP/arm-toolchain" \
+            --strip-components=1
+
+          echo "$RUNNER_TEMP/arm-toolchain/bin" >> "$GITHUB_PATH"
+
+      - name: Verify compiler
+        run: |
+          arm-none-eabi-gcc --version
+          arm-none-eabi-objcopy --version
+
+      - name: Prepare Makefiles for CI
+        run: |
+          find HVAC_STM32_Project/Debug \
+            -name '*.mk' \
+            -exec sed -i 's/-fcyclomatic-complexity//g' {} +
+
+      - name: Build firmware
+        run: |
+          mkdir -p build-artifacts
+
+          set -o pipefail
+
+          make -C HVAC_STM32_Project/Debug \
+            -j2 2>&1 | tee build-artifacts/build.log
+
+      - name: Generate HEX and BIN files
+        run: |
+          cd HVAC_STM32_Project/Debug
+
+          arm-none-eabi-objcopy -O ihex \
+            May25_HVAC.elf \
+            "$GITHUB_WORKSPACE/build-artifacts/May25_HVAC.hex"
+
+          arm-none-eabi-objcopy -O binary \
+            May25_HVAC.elf \
+            "$GITHUB_WORKSPACE/build-artifacts/May25_HVAC.bin"
+
+          arm-none-eabi-size May25_HVAC.elf
+
+          cp May25_HVAC.elf "$GITHUB_WORKSPACE/build-artifacts/"
+
+      - name: Upload firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: STM32-HVAC-Firmware
+          path: build-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
