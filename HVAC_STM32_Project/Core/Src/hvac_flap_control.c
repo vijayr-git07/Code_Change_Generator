@@ -8,13 +8,14 @@
 extern UART_HandleTypeDef huart2;
 
 // Mode names for logging
-static const char *mode_names[6] = {
+static const char *mode_names[7] = {
     "Initial Mode",      // 0
     "Face Mode",         // 1
     "Face and Foot Mode",// 2
     "Foot Mode",         // 3
     "Defrost Mode",      // 4
     "Full Open",         // 5
+    "Eco Mode",          // 6
 };
 
 static uint8_t target_position = 0;
@@ -77,7 +78,7 @@ void flap_control_process(void)
 {
     uint8_t cmd_pos, is_new_cmd;
     if (command_parser_get_latest(&cmd_pos, &is_new_cmd)) {
-        if (is_new_cmd && cmd_pos <= 5) {
+        if (is_new_cmd && cmd_pos <= 6) {
             target_position = cmd_pos;
             completion_sequence_printed = 0;
             last_reported_target = 0xFF;
@@ -138,7 +139,6 @@ void flap_control_process(void)
     }
 
     // Check if in precise stop window for target
-    extern uint8_t feedback_processor_is_in_precise_window(uint8_t position);
     if (feedback_processor_is_in_precise_window(target_position)) {
         motor_driver_stop();
         if (!completion_sequence_printed) {
@@ -154,7 +154,7 @@ void flap_control_process(void)
 void flap_control_set_target(uint8_t position)
 {
     // Set the target position for the flap control
-    if (position <= 5) {
+    if (position <= 6) {
         target_position = position;
         completion_sequence_printed = 0;
         last_reported_target = 0xFF;
