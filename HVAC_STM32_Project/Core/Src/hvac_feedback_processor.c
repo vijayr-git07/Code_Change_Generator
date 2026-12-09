@@ -9,24 +9,26 @@ typedef struct {
     uint16_t max;
 } adc_range_t;
 
-// 0: >4000, 1: 3750–4000, 2: 3480–3750, 3: 2500–3480, 4: 1000–2500, 5: 0–1000
-static const adc_range_t coarse_table[6] = {
+// 0: >4000, 1: 3750-4000, 2: 3480-3749, 3: 2500-3479, 4: 1000-2499, 5: 315-999, 6: 0-314
+static const adc_range_t coarse_table[7] = {
     {4001, 4095},    // 0
     {3750, 4000},    // 1
     {3480, 3749},    // 2
     {2500, 3479},    // 3
     {1000, 2499},    // 4
-    {0,    999},     // 5
+    {315,  999},     // 5  (narrowed from {0, 999})
+    {0,    314},     // 6  Eco Mode
 };
 
 // Precise stop detection table (ADC min, max)
-static const adc_range_t precise_table[6] = {
+static const adc_range_t precise_table[7] = {
     {4055, 4065},    // 0
     {3837, 3857},    // 1
     {3563, 3593},    // 2
     {3309, 3329},    // 3
     {2022, 2042},    // 4
     {315,  335},     // 5
+    {150,  170},     // 6  Eco Mode (provisional - requires hardware calibration)
 };
 
 static uint16_t latest_adc_value = 0;
@@ -35,7 +37,7 @@ static uint8_t feedback_valid_flag = 0;
 
 static uint8_t map_adc_to_position(uint16_t adc)
 {
-    for (uint8_t i = 0; i < 6; ++i) {
+    for (uint8_t i = 0; i < 7; ++i) {
         if (adc >= coarse_table[i].min && adc <= coarse_table[i].max) {
             return i;
         }
@@ -45,7 +47,7 @@ static uint8_t map_adc_to_position(uint16_t adc)
 
 static uint8_t is_adc_in_precise_window(uint16_t adc, uint8_t position)
 {
-    if (position > 5) return 0;
+    if (position > 6) return 0;
     return (adc >= precise_table[position].min && adc <= precise_table[position].max) ? 1 : 0;
 }
 
